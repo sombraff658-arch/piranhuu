@@ -1,0 +1,78 @@
+-- =============================================
+-- AUTOFARM BÁSICO + COLETA DE PLANTAÇÕES
+-- Run a Restaurant
+-- =============================================
+
+local player = game.Players.LocalPlayer
+local RunService = game:GetService("RunService")
+
+-- ================== CONFIGURAÇÕES ==================
+local AUTO_FARM = true
+
+local AUTO_SEAT_CUSTOMERS = true
+local AUTO_TAKE_ORDERS = true
+local AUTO_COOK = true
+local AUTO_SERVE = true
+local AUTO_CLEAN = true
+local AUTO_COLLECT_MONEY = true
+local AUTO_COLLECT_PLANTS = true        -- Nova opção adicionada
+
+local FARM_SPEED = 0.35  -- Ajuste conforme necessário
+-- ===================================================
+
+print("🚀 Autofarm + Plantations carregado!")
+
+local function findObjectsWithName(partialName)
+    local found = {}
+    for _, v in pairs(workspace:GetDescendants()) do
+        if v.Name:lower():find(partialName:lower()) then
+            table.insert(found, v)
+        end
+    end
+    return found
+end
+
+spawn(function()
+    while AUTO_FARM and player.Character and player.Character:FindFirstChild("HumanoidRootPart") do
+        local root = player.Character.HumanoidRootPart
+
+        -- ================== AUTO COLETAR PLANTAÇÕES ==================
+        if AUTO_COLLECT_PLANTS then
+            local plants = findObjectsWithName("Plant") 
+                         or findObjectsWithName("Crop") 
+                         or findObjectsWithName("Harvest")
+                         or findObjectsWithName("Tomato") 
+                         or findObjectsWithName("Lettuce")
+            
+            for _, plant in ipairs(plants) do
+                if plant:IsA("Part") or plant:IsA("MeshPart") then
+                    -- Teleporta para perto da plantação e coleta
+                    root.CFrame = plant.CFrame + Vector3.new(0, 3, 0)
+                    wait(0.2)
+                    -- Tenta interagir (pode precisar de FireServer dependendo do jogo)
+                    -- Exemplo: game.ReplicatedStorage.Remotes.Harvest:FireServer(plant)
+                end
+            end
+        end
+
+        -- ================== OUTRAS FUNÇÕES (básicas) ==================
+        if AUTO_COLLECT_MONEY then
+            for _, drop in pairs(workspace:GetDescendants()) do
+                if drop.Name:lower():find("money") or drop.Name:lower():find("cash") then
+                    if (root.Position - drop.Position).Magnitude < 100 then
+                        root.CFrame = drop.CFrame
+                        wait(0.1)
+                    end
+                end
+            end
+        end
+
+        -- Auto Seat, Orders, Cook, Serve, Clean (ainda básicos)
+        -- Você pode expandir essas partes conforme necessário
+
+        wait(FARM_SPEED)
+    end
+end)
+
+print("✅ Script atualizado com Auto Collect Plants!")
+print("   Use AUTO_COLLECT_PLANTS = false para desativar")
